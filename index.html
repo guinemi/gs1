@@ -3,366 +3,251 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
-  <title>GUINEMI</title>
+  <title>GUINEMI TV</title>
   <style>
-    :root {
-      --bg: #10131b;
-      --panel: #1b2130;
-      --panel-hover: #252e42;
-      --border: #303849;
-      --accent: #315fca;
-      --accent-channel: #1f8a6b;
-      --accent-focus: #6ea8ff;
-      --text: #f5f6fa;
-      --muted: #aeb5c4;
-      --hover-delay: 6000ms;
+    * {
+      -webkit-box-sizing: border-box;
+      box-sizing: border-box;
     }
-    * { box-sizing: border-box; }
-    body {
+    html, body {
       margin: 0;
-      background: var(--bg);
-      color: var(--text);
-      font: 15px/1.4 Arial, sans-serif;
-    }
-    body.mode-channels {
-      --active-accent: var(--accent-channel);
-      --active-border: #69f0c8;
-    }
-    body:not(.mode-channels) {
-      --active-accent: var(--accent);
-      --active-border: #8bb6ff;
+      padding: 0;
+      background: #10131b;
+      color: #f5f6fa;
+      font-family: Arial, sans-serif;
+      font-size: 15px;
+      line-height: 1.4;
     }
     .wrap {
       max-width: 1280px;
-      margin: auto;
-      padding: 18px 18px 40px;
+      margin: 0 auto;
+      padding: 16px 18px 40px;
     }
     .top-bar {
+      display: -webkit-flex;
       display: flex;
+      -webkit-flex-wrap: wrap;
       flex-wrap: wrap;
+      -webkit-align-items: center;
       align-items: center;
+      -webkit-justify-content: space-between;
       justify-content: space-between;
-      gap: 14px;
-      margin-bottom: 16px;
+      margin-bottom: 14px;
     }
     .brand-and-modes {
+      display: -webkit-flex;
       display: flex;
+      -webkit-flex-wrap: wrap;
       flex-wrap: wrap;
+      -webkit-align-items: center;
       align-items: center;
-      gap: 16px;
-      flex: 1;
     }
     .logo-netflix {
-      margin: 0 4px 0 0;
-      font-family: "Arial Black", "Impact", Arial, sans-serif;
-      font-size: 32px;
+      margin: 0 18px 8px 0;
+      font-family: "Arial Black", Impact, Arial, sans-serif;
+      font-size: 30px;
       font-weight: 900;
       letter-spacing: 2px;
       line-height: 1;
       text-transform: uppercase;
       color: #e50914;
-      text-shadow:
-        1px 1px 0 #7a0309,
-        2px 2px 0 #570206,
-        3px 3px 0 #380104,
-        0 6px 18px rgba(229, 9, 20, 0.45);
-      transform: scaleY(1.12);
-      user-select: none;
-      white-space: nowrap;
+      text-shadow: 2px 2px 0 #570206;
     }
     .mode-switch {
+      display: -webkit-flex;
       display: flex;
-      gap: 12px;
-      flex: 1;
-      min-width: 240px;
-      max-width: 480px;
+      margin-bottom: 8px;
     }
     .mode-btn {
-      flex: 1;
-      min-height: 58px;
-      padding: 14px 24px;
-      background: var(--panel);
-      color: var(--text);
-      border: 2px solid var(--border);
-      border-radius: 14px;
-      font-size: 19px;
-      font-weight: 800;
-      cursor: pointer;
-      transition: background .15s, border-color .15s, transform .12s, box-shadow .15s;
-    }
-    .mode-btn:hover, .mode-btn.focused {
-      background: var(--panel-hover);
-      border-color: var(--accent-focus);
-      transform: translateY(-2px);
-      box-shadow: 0 6px 18px rgba(0, 0, 0, .35);
-      outline: none;
-    }
-    .mode-btn.active[data-mode="channels"] {
-      background: var(--accent-channel);
-      border-color: #69f0c8;
-      box-shadow: 0 6px 20px rgba(31, 138, 107, .35);
-    }
-    .mode-btn.active[data-mode="movies"] {
-      background: var(--accent);
-      border-color: #8bb6ff;
-      box-shadow: 0 6px 20px rgba(49, 95, 202, .35);
-    }
-    .controls-right {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      gap: 10px;
-    }
-    .pill-group {
-      display: flex;
-      align-items: center;
-      gap: 6px;
-      background: var(--panel);
-      border: 2px solid var(--border);
-      border-radius: 999px;
-      padding: 5px 10px;
-      font-size: 12px;
-      font-weight: 700;
-      color: var(--muted);
-    }
-    .mini-pill {
-      background: transparent;
-      color: var(--text);
-      border: 1px solid var(--border);
-      border-radius: 999px;
-      padding: 3px 8px;
-      font-size: 11.5px;
-      font-weight: 800;
-      cursor: pointer;
-      transition: background .15s, border-color .15s;
-    }
-    .mini-pill:hover {
-      background: var(--panel-hover);
-      border-color: var(--accent-focus);
-    }
-    .mini-pill.active {
-      background: var(--active-accent);
-      border-color: var(--active-border);
-      color: #fff;
-    }
-    .search-box {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      background: var(--panel);
-      border: 2px solid var(--border);
-      border-radius: 999px;
-      padding: 7px 13px;
-      width: 210px;
-      max-width: 100%;
-      transition: border-color .15s, box-shadow .15s;
-    }
-    .search-box.focused,
-    .search-box:focus-within {
-      border-color: var(--accent-focus);
-      box-shadow: 0 0 0 2px rgba(110, 168, 255, .22);
-    }
-    .search-icon {
-      font-size: 14px;
-      line-height: 1;
-      opacity: .9;
-      user-select: none;
-    }
-    .search {
-      width: 100%;
-      border: 0;
-      background: transparent;
-      color: var(--text);
-      font-size: 14px;
-      outline: none;
-    }
-    .tab-pager {
-      position: fixed;
-      right: max(10px, calc(50% - 636px));
-      top: 50%;
-      transform: translateY(-50%);
-      z-index: 50;
-      display: flex;
-      flex-direction: column;
-      gap: 14px;
-    }
-    .tab-arrow-btn {
-      width: 56px;
-      height: 56px;
-      border-radius: 14px;
-      background: rgba(27, 33, 48, 0.94);
-      color: var(--text);
-      border: 2px solid var(--border);
-      font-size: 26px;
-      font-weight: 900;
-      line-height: 1;
-      cursor: pointer;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      box-shadow: 0 8px 22px rgba(0, 0, 0, .5);
-      transition: background .15s, border-color .15s, transform .12s, box-shadow .15s;
-    }
-    .tab-arrow-btn:hover,
-    .tab-arrow-btn:focus {
-      background: var(--active-accent);
-      border-color: var(--active-border);
-      transform: translateX(-3px);
-      outline: none;
-    }
-    .tab-arrow-btn:active {
-      transform: scale(0.95);
-    }
-    @media (max-width: 1420px) {
-      .tab-pager {
-        right: 12px;
-      }
-    }
-    @media (max-width: 768px) {
-      .tab-pager {
-        right: 8px;
-        gap: 10px;
-      }
-      .tab-arrow-btn {
-        width: 46px;
-        height: 46px;
-        font-size: 22px;
-        border-radius: 12px;
-      }
-    }
-    .tabs {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 8px;
-      margin-bottom: 12px;
-    }
-    .tab {
-      background: var(--panel);
-      color: var(--text);
-      border: 1px solid var(--border);
-      border-radius: 7px;
-      padding: 5px 9px;
-      min-width: 28px;
-      font-size: 11.5px;
-      font-weight: 700;
-      cursor: pointer;
-      transition: background .15s, border-color .15s, transform .12s;
-    }
-    .tab:hover, .tab.focused {
-      background: var(--panel-hover);
-      border-color: var(--accent-focus);
-      transform: translateY(-1px);
-      outline: none;
-    }
-    .tab.active {
-      background: var(--active-accent);
-      border-color: var(--active-border);
-      color: #fff;
-    }
-    .count {
-      color: var(--muted);
-      font-size: 13px;
-      margin-bottom: 16px;
-    }
-    .grid {
-      display: grid;
-      grid-template-columns: repeat(7, minmax(0, 1fr));
-      gap: 10px;
-    }
-    .grid .card {
-      border-radius: 9px;
-      border-width: 1.5px;
-    }
-    .grid .idx-badge {
-      top: 4px;
-      left: 4px;
-      font-size: 9px;
-      padding: 1px 4px;
-      border-radius: 4px;
-    }
-    .grid .card-body {
-      padding: 6px;
-      gap: 5px;
-    }
-    .grid .name {
-      font-size: 10px;
-      line-height: 1.2;
-    }
-    .grid .watch {
-      padding: 4px 5px;
-      font-size: 9.5px;
-      border-radius: 5px;
-    }
-    @media (max-width: 1180px) {
-      .grid {
-        grid-template-columns: repeat(7, minmax(0, 1fr));
-        gap: 10px;
-      }
-      .grid .name { font-size: 11px; }
-      .grid .watch { font-size: 10.5px; padding: 5px 6px; }
-    }
-    @media (max-width: 640px) {
-      .grid {
-        grid-template-columns: repeat(4, minmax(0, 1fr));
-        gap: 8px;
-      }
-      .mode-btn { font-size: 17px; padding: 12px 16px; min-height: 52px; }
-    }
-    .card {
       position: relative;
-      display: flex;
-      flex-direction: column;
-      background: var(--panel);
-      border: 2px solid var(--border);
-      border-radius: 12px;
       overflow: hidden;
-      color: var(--text);
-      text-decoration: none;
-      transition: transform .14s ease, border-color .14s ease, background .14s ease, box-shadow .14s ease;
+      min-height: 50px;
+      min-width: 150px;
+      padding: 10px 22px 14px 22px;
+      margin-right: 10px;
+      background: #1b2130;
+      color: #f5f6fa;
+      border: 2px solid #303849;
+      border-radius: 12px;
+      font-size: 18px;
+      font-weight: 800;
+      cursor: pointer;
     }
-    .card:hover, .card.focused {
-      background: var(--panel-hover);
-      border-color: var(--accent-focus);
-      transform: translateY(-3px);
-      box-shadow: 0 8px 22px rgba(0, 0, 0, .45);
+    .mode-btn:hover,
+    .mode-btn:focus {
+      background: #252e42;
+      border-color: #6ea8ff;
       outline: none;
     }
-    .card.hover-counting {
-      border-color: #69f0c8;
-      box-shadow: 0 0 0 2px rgba(105, 240, 200, .28), 0 10px 24px rgba(0, 0, 0, .55);
+    .mode-btn.hover-counting {
+      border-color: #facc15;
     }
-    .hover-progress-track {
+    .mode-btn.active.ch-mode {
+      background: #1f8a6b;
+      border-color: #69f0c8;
+    }
+    .mode-btn.active.mv-mode {
+      background: #315fca;
+      border-color: #8bb6ff;
+    }
+    .mode-progress-track {
       position: absolute;
       left: 0;
       right: 0;
       bottom: 0;
       height: 4px;
-      background: rgba(255, 255, 255, .12);
-      z-index: 6;
-      pointer-events: none;
+      background: rgba(255, 255, 255, 0.16);
     }
-    .hover-progress-bar {
-      width: 100%;
+    .mode-progress-bar {
+      width: 0%;
       height: 100%;
-      background: #69f0c8;
-      transform: scaleX(0);
-      transform-origin: left center;
+      background: #facc15;
     }
-    .card.hover-counting .hover-progress-bar {
-      animation: fillHoverBar var(--hover-delay) linear forwards;
+    .search-box {
+      display: -webkit-flex;
+      display: flex;
+      -webkit-align-items: center;
+      align-items: center;
+      background: #1b2130;
+      border: 2px solid #303849;
+      border-radius: 24px;
+      padding: 6px 12px;
+      width: 230px;
+      margin-bottom: 8px;
     }
-    @keyframes fillHoverBar {
-      from { transform: scaleX(0); }
-      to { transform: scaleX(1); }
+    .search-box:focus-within {
+      border-color: #6ea8ff;
     }
+    .search-icon {
+      margin-right: 6px;
+      font-size: 14px;
+    }
+    .search {
+      width: 100%;
+      border: 0;
+      background: transparent;
+      color: #f5f6fa;
+      font-size: 14px;
+      outline: none;
+    }
+
+    /* Setas laterais */
+    .tab-pager {
+      position: fixed;
+      right: 12px;
+      top: 50%;
+      -webkit-transform: translateY(-50%);
+      transform: translateY(-50%);
+      z-index: 50;
+    }
+    .tab-arrow-btn {
+      display: block;
+      width: 52px;
+      height: 52px;
+      margin-bottom: 12px;
+      border-radius: 12px;
+      background: #1b2130;
+      color: #f5f6fa;
+      border: 2px solid #303849;
+      font-size: 24px;
+      font-weight: 900;
+      cursor: pointer;
+    }
+    .tab-arrow-btn:hover,
+    .tab-arrow-btn:focus {
+      background: #1f8a6b;
+      border-color: #69f0c8;
+      outline: none;
+    }
+
+    /* Abas */
+    .tabs {
+      display: -webkit-flex;
+      display: flex;
+      -webkit-flex-wrap: wrap;
+      flex-wrap: wrap;
+      margin-bottom: 10px;
+    }
+    .tab {
+      background: #1b2130;
+      color: #f5f6fa;
+      border: 1px solid #303849;
+      border-radius: 7px;
+      padding: 6px 10px;
+      margin: 0 6px 6px 0;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .tab:hover,
+    .tab:focus {
+      border-color: #6ea8ff;
+      outline: none;
+    }
+    .tab.active {
+      background: #1f8a6b;
+      border-color: #69f0c8;
+      color: #fff;
+    }
+    body.mode-movies .tab.active {
+      background: #315fca;
+      border-color: #8bb6ff;
+    }
+
+    .count {
+      color: #aeb5c4;
+      font-size: 13px;
+      margin-bottom: 14px;
+    }
+
+    /* Grade compatível com qualquer navegador de Smart TV */
+    .grid {
+      display: -webkit-flex;
+      display: flex;
+      -webkit-flex-wrap: wrap;
+      flex-wrap: wrap;
+      margin: 0 -5px;
+    }
+    .card-col {
+      width: 14.285%;
+      padding: 0 5px 10px 5px;
+    }
+    @media (max-width: 900px) {
+      .card-col { width: 25%; }
+    }
+    .card {
+      position: relative;
+      display: block;
+      background: #1b2130;
+      border: 2px solid #303849;
+      border-radius: 10px;
+      overflow: hidden;
+      color: #f5f6fa;
+      text-decoration: none;
+      height: 100%;
+    }
+    .card:hover,
+    .card:focus {
+      background: #252e42;
+      border-color: #6ea8ff;
+      outline: none;
+    }
+    .card.hover-counting {
+      border-color: #69f0c8;
+    }
+
+    /* Proporção clássica sem aspect-ratio para TV antiga */
     .poster-box {
       position: relative;
-      aspect-ratio: 2 / 3;
       width: 100%;
+      padding-top: 142%;
       background: #141926;
       overflow: hidden;
     }
     .poster-box img {
+      position: absolute;
+      top: 0;
+      left: 0;
       width: 100%;
       height: 100%;
       object-fit: cover;
@@ -370,141 +255,130 @@
     }
     .idx-badge {
       position: absolute;
-      top: 8px;
-      left: 8px;
-      background: rgba(16, 19, 27, .85);
-      border: 1px solid rgba(255, 255, 255, .18);
+      top: 5px;
+      left: 5px;
+      background: rgba(16, 19, 27, 0.88);
+      border: 1px solid rgba(255, 255, 255, 0.2);
       color: #fff;
-      font-size: 11px;
+      font-size: 10px;
       font-weight: 700;
-      padding: 3px 7px;
-      border-radius: 6px;
+      padding: 2px 5px;
+      border-radius: 4px;
     }
     .hover-countdown-badge {
       position: absolute;
-      top: 4px;
-      right: 4px;
-      background: rgba(16, 19, 27, .92);
+      top: 5px;
+      right: 5px;
+      background: #10131b;
       border: 1px solid #69f0c8;
       color: #69f0c8;
-      font-size: 9px;
+      font-size: 10px;
       font-weight: 800;
       padding: 2px 5px;
       border-radius: 4px;
-      opacity: 0;
-      transition: opacity .12s ease;
-      pointer-events: none;
+      display: none;
     }
     .card.hover-counting .hover-countdown-badge {
-      opacity: 1;
+      display: block;
     }
     .card-body {
-      display: flex;
-      flex-direction: column;
-      justify-content: space-between;
-      flex: 1;
-      padding: 11px;
-      gap: 10px;
+      padding: 7px;
     }
     .name {
-      font-size: 13px;
+      font-size: 11px;
       font-weight: 700;
-      line-height: 1.3;
-      display: -webkit-box;
-      -webkit-line-clamp: 2;
-      -webkit-box-orient: vertical;
+      line-height: 1.25;
+      height: 28px;
       overflow: hidden;
+      margin-bottom: 6px;
     }
     .watch {
       display: block;
       text-align: center;
-      background: var(--active-accent);
+      background: #1f8a6b;
       color: #fff;
-      padding: 7px 10px;
-      border-radius: 8px;
-      font-size: 12px;
+      padding: 5px 6px;
+      border-radius: 6px;
+      font-size: 10.5px;
       font-weight: 700;
-      transition: background .15s ease, color .15s ease;
+    }
+    body.mode-movies .watch {
+      background: #315fca;
     }
     .card.hover-counting .watch {
       background: #14532d;
       color: #86efac;
     }
+    .hover-progress-track {
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      height: 4px;
+      background: rgba(255, 255, 255, 0.15);
+    }
+    .hover-progress-bar {
+      width: 0%;
+      height: 100%;
+      background: #69f0c8;
+    }
 
     /* Player Overlay */
     .player-overlay {
       position: fixed;
-      inset: 0;
+      top: 0;
+      left: 0;
+      right: 0;
+      bottom: 0;
       z-index: 9999;
       background: #000;
       display: none;
-      flex-direction: column;
-      width: 100vw;
-      height: 100vh;
     }
     .player-overlay.open {
-      display: flex;
+      display: block;
     }
     .player-hud {
       position: absolute;
-      top: 14px;
-      left: 14px;
-      right: 14px;
+      top: 12px;
+      left: 12px;
+      right: 12px;
       z-index: 30;
+      display: -webkit-flex;
       display: flex;
-      align-items: center;
+      -webkit-justify-content: space-between;
       justify-content: space-between;
-      gap: 10px;
-      pointer-events: none;
-      opacity: 0;
-      transition: opacity .2s ease;
-    }
-    .player-overlay:hover .player-hud,
-    .player-overlay.hud-visible .player-hud {
-      opacity: 1;
+      -webkit-align-items: center;
+      align-items: center;
     }
     .player-title {
-      background: rgba(16, 19, 27, .85);
-      border: 1px solid rgba(255, 255, 255, .18);
+      background: rgba(16, 19, 27, 0.88);
+      border: 1px solid rgba(255, 255, 255, 0.2);
       padding: 8px 14px;
-      border-radius: 10px;
+      border-radius: 8px;
       font-size: 14px;
       font-weight: 700;
-      pointer-events: auto;
-    }
-    .player-actions {
-      display: flex;
-      gap: 8px;
-      pointer-events: auto;
     }
     .player-btn {
-      background: rgba(27, 33, 48, .92);
+      background: #1b2130;
       color: #fff;
       border: 2px solid #485675;
-      border-radius: 10px;
+      border-radius: 8px;
       padding: 8px 14px;
+      margin-left: 8px;
       font-size: 13px;
       font-weight: 700;
       cursor: pointer;
-    }
-    .player-btn:hover, .player-btn:focus {
-      border-color: var(--accent-focus);
-      background: var(--panel-hover);
-      outline: none;
-    }
-    .player-btn.play-btn {
-      background: #15803d;
-      border-color: #4ade80;
     }
     .player-btn.close-btn {
       background: #b91c1c;
       border-color: #f87171;
     }
     .player-frame-wrap {
-      position: relative;
+      position: absolute;
+      top: 0;
+      left: 0;
       width: 100%;
       height: 100%;
-      flex: 1;
     }
     .player-frame-wrap iframe,
     .player-frame-wrap video {
@@ -514,95 +388,62 @@
       display: block;
       background: #000;
     }
-    .drive-start-banner {
-      position: fixed;
-      bottom: 24px;
-      left: 50%;
-      transform: translateX(-50%);
-      z-index: 35;
-      background: rgba(16, 19, 27, .94);
-      border: 2px solid #4ade80;
-      color: #fff;
-      padding: 10px 18px;
-      border-radius: 12px;
-      font-size: 13px;
-      font-weight: 700;
-      display: none;
-      align-items: center;
-      gap: 12px;
-      box-shadow: 0 10px 30px rgba(0, 0, 0, .7);
-    }
-    .drive-start-banner.visible {
-      display: flex;
-    }
   </style>
+  <!-- Suporte HLS para TVs Linux que não tocam .m3u8 nativamente -->
+  <script src="https://cdn.jsdelivr.net/npm/hls.js@1.4.14/dist/hls.min.js"></script>
 </head>
 <body class="mode-channels">
   <main class="wrap">
     <div class="top-bar">
       <div class="brand-and-modes">
-        <div class="logo-netflix" aria-label="GUINEMI">GUINEMI</div>
-        <div class="mode-switch" role="tablist" aria-label="Canais e Filmes">
-          <button type="button" class="mode-btn active" id="btnChannels" data-mode="channels">Canais</button>
-          <button type="button" class="mode-btn" id="btnMovies" data-mode="movies">Filmes</button>
+        <div class="logo-netflix">GUINEMI</div>
+        <div class="mode-switch">
+          <button type="button" class="mode-btn active ch-mode" id="btnChannels">
+            Canais
+            <span class="mode-progress-track"><span class="mode-progress-bar" id="barChannels"></span></span>
+          </button>
+          <button type="button" class="mode-btn mv-mode" id="btnMovies">
+            Filmes
+            <span class="mode-progress-track"><span class="mode-progress-bar" id="barMovies"></span></span>
+          </button>
         </div>
       </div>
 
-      <div class="controls-right">
-        <div class="pill-group" title="Abrir na mesma tela (Overlay) ou em janela própria">
-          <span>Tela:</span>
-          <button type="button" class="mini-pill active" id="btnTargetOverlay" data-target="overlay">Overlay</button>
-          <button type="button" class="mini-pill" id="btnTargetWindow" data-target="window">Janela</button>
-        </div>
-
-        <div class="pill-group" title="Tempo parado sobre o card para abrir automaticamente">
-          <span>Hover:</span>
-          <button type="button" class="mini-pill active" data-delay="6000">6s</button>
-          <button type="button" class="mini-pill" data-delay="5000">5s</button>
-          <button type="button" class="mini-pill" data-delay="7000">7s</button>
-        </div>
-
-        <label class="search-box" id="searchBox" for="q" aria-label="Pesquisar">
-          <span class="search-icon">🔍</span>
-          <input class="search" id="q" placeholder="Pesquisar..." autocomplete="off">
-        </label>
-      </div>
+      <label class="search-box" for="q">
+        <span class="search-icon">🔍</span>
+        <input class="search" id="q" placeholder="Pesquisar..." autocomplete="off">
+      </label>
     </div>
 
-    <nav class="tabs" id="tabs" aria-label="Abas de números"></nav>
-
+    <nav class="tabs" id="tabs"></nav>
     <div class="count" id="count"></div>
-
-    <section class="grid" id="list" aria-label="Grade de itens"></section>
+    <section class="grid" id="list"></section>
   </main>
 
-  <aside class="tab-pager" aria-label="Trocar abas">
-    <button type="button" class="tab-arrow-btn" id="btnNextTab" title="Próxima aba" aria-label="Próxima aba">▲</button>
-    <button type="button" class="tab-arrow-btn" id="btnPrevTab" title="Aba anterior" aria-label="Aba anterior">▼</button>
+  <aside class="tab-pager">
+    <button type="button" class="tab-arrow-btn" id="btnNextTab" title="Próxima aba">▲</button>
+    <button type="button" class="tab-arrow-btn" id="btnPrevTab" title="Aba anterior">▼</button>
   </aside>
 
-  <div class="player-overlay hud-visible" id="playerOverlay" aria-hidden="true">
+  <div class="player-overlay" id="playerOverlay">
     <div class="player-hud">
       <div class="player-title" id="playerTitle">Reproduzindo</div>
-      <div class="player-actions">
-        <button type="button" class="player-btn play-btn" id="btnTriggerPlay">Play / Focar</button>
+      <div>
         <button type="button" class="player-btn" id="btnToggleFs">Tela Cheia</button>
-        <button type="button" class="player-btn close-btn" id="btnClosePlayer">Voltar (ESC)</button>
+        <button type="button" class="player-btn close-btn" id="btnClosePlayer">Voltar</button>
       </div>
     </div>
     <div class="player-frame-wrap" id="playerFrameWrap"></div>
-    <div class="drive-start-banner" id="driveBanner">
-      <span>Player do Google Drive pronto — pressione <strong>Espaço</strong> ou clique em Play se precisar iniciar</span>
-      <button type="button" class="player-btn play-btn" id="btnBannerPlay">Iniciar agora</button>
-    </div>
   </div>
 
   <script>
-    const HOVER_DEFAULT_MS = 6000;
-    const MOVE_EXIT_GRACE_MS = 950;
-    const MOVE_EXIT_THRESHOLD_PX = 14;
+    var HOVER_DELAY_MS = 6000;
+    var MODE_HOVER_DELAY_MS = 3000;
+    var MOVE_EXIT_GRACE_MS = 1000;
+    var MOVE_EXIT_THRESHOLD_PX = 16;
+    var PAGE_SIZE = 21;
 
-    const CHANNELS = [
+    var CHANNELS = [
       { title: "AE", cover: "", url: "https://a5a7158118e59ee590424b55bb9aed17.sv-nl-02-cloudfront-net.lat/stream/9df0467bf38fa84555b31b5cc5882dc2/error.m3u8" },
       { title: "AMC", cover: "", url: "https://a5a7158118e59ee590424b55bb9aed17.sv-nl-02-cloudfront-net.lat/stream/b2aa4f1ca5c63a90eb65fa067e605f74/error.m3u8" },
       { title: "AXN", cover: "", url: "https://a5a7158118e59ee590424b55bb9aed17.sv-nl-02-cloudfront-net.lat/stream/f028d96e7ccd228ef8010e8f68fa5bcd/error.m3u8" },
@@ -626,7 +467,7 @@
       { title: "HBO", cover: "", url: "https://sinalpublicoetv.vercel.app/?id=hbo" }
     ];
 
-    const FANTASIA_MOVIES = [
+    var FANTASIA_MOVIES = [
       { title: "Transformers Despertas das Feras 2023", cover: "https://br.web.img3.acsta.net/c_300_300/pictures/23/04/27/15/20/2468619.jpg", url: "https://drive.google.com/file/d/1XnTplB_zplPPGtY7yqEDqisHYL3KLL9H" },
       { title: "Indiana Jones e a reliquia do Destino 2023", cover: "https://br.web.img3.acsta.net/c_300_300/pictures/15/11/12/20/00/480610.jpg", url: "https://drive.google.com/file/d/1YFQc5yicrdh4hYWwnc53tZlt2uhWxBiW" },
       { title: "65 ameaça pre-historica 2023", cover: "https://br.web.img3.acsta.net/c_300_300/pictures/23/02/28/18/38/4152410.jpg", url: "https://drive.google.com/file/d/1W6sI_4lavg2DpjnxI12Ggv3zVVfom7Z1" },
@@ -647,97 +488,33 @@
       { title: "Space Jam legacy 2021", cover: "https://br.web.img3.acsta.net/c_300_300/pictures/21/08/02/19/37/2769156.jpg", url: "https://drive.google.com/file/d/1tFv9Am0xG3DV04i-O0LV0_reHLhoM2Ow" },
       { title: "duna 2022", cover: "https://br.web.img3.acsta.net/c_300_300/pictures/21/10/05/16/34/3730759.jpg", url: "https://drive.google.com/file/d/1tUw0yC5FiYQVLLj8nj4Iw-a4drZjpHzG" },
       { title: "Rainbow 2022", cover: "https://br.web.img3.acsta.net/c_300_300/pictures/22/06/06/11/38/2832120.jpg", url: "https://drive.google.com/file/d/1TCQHBTIPBhm8XSoZnULyXvAmEwwmR028" },
-      { title: "Amor e Monstros 2021", cover: "https://i.scdn.co/image/ab67706c0000da8490adbe8a0f7dc1c23a1bfc4e", url: "https://drive.google.com/file/d/1HRUMO4rFAI0q8-sVffsIoemjkR48X6uW" },
-      { title: "Pinóquio 2022", cover: "https://br.web.img3.acsta.net/c_300_300/pictures/22/08/24/18/58/3608416.jpg", url: "https://drive.google.com/file/d/1OJ7PETX3-w2PWDYJHHQB5QKij4MjzqLN" },
-      { title: "Alice no Mundo da Internet 2022", cover: "https://br.web.img2.acsta.net/c_300_300/pictures/22/09/15/23/24/4235044.jpg", url: "https://drive.google.com/file/d/1azNx6_u6C6_BnGvGpTyyN4hlZUymFNl-" },
-      { title: "Pluft o Fantasminha 2022", cover: "https://br.web.img3.acsta.net/c_300_300/pictures/22/05/18/16/16/1006653.jpg", url: "https://drive.google.com/file/d/10dE-BsO6B7NonNk5CLAgS01lTBHWdNJW" },
-      { title: "O Mundo Magico de Rufus 2022", cover: "https://resizing.flixster.com/n3WL2q7BMUlhIi5BU_cFChnfhjk=/300x300/v2/https://flxt.tmsimg.com/assets/p18110008_p_v13_aa.jpg", url: "https://drive.google.com/file/d/1JdaqRUEhVC_JuIJrNyW6TgewY_qo8Int" },
-      { title: "O Projeto Adam 2022", cover: "https://br.web.img2.acsta.net/c_300_300/pictures/22/03/02/17/11/3732338.png", url: "https://drive.google.com/file/d/1U1ecvrPEfYIft8EW9JwqOXTqZJT8qoXA" },
-      { title: "Era Uma Vez Um Conto de Fadas 2022", cover: "https://resizing.flixster.com/2xnytefc_FzjJe-BRRLJvglS9d8=/300x300/v2/https://flxt.tmsimg.com/assets/p21350604_v_h9_ad.jpg", url: "https://drive.google.com/file/d/1bhzNYpVfuY7CII4UwUPNj41eOKaEQylr" },
-      { title: "piratas da rua de baixo 2022", cover: "https://is1-ssl.mzstatic.com/image/thumb/Features122/v4/47/4d/33/474d33db-d665-3569-ed2c-d926e3dd2b82/mzl.hgcfmsqt.png/1200x675mf.jpg", url: "https://drive.google.com/file/d/1pDsmG1JmuCGQTxjxBNRxpFsQVZbWP--m" },
-      { title: "Cidade de Gelo 2022", cover: "https://br.web.img2.acsta.net/c_300_300/pictures/21/03/09/09/50/1971107.jpg", url: "https://drive.google.com/file/d/1ILVFUjKp60HOlK_ALxLCBXS9bt9nnaN3" },
-      { title: "Samaritano 2022", cover: "https://br.web.img3.acsta.net/c_300_300/pictures/22/07/18/11/00/5585620.jpg", url: "https://drive.google.com/file/d/1f6o1hXAKZHZY-fvUUu_bk8J9cqiP6GlR" },
-      { title: "era uma vez um genio 2022", cover: "https://br.web.img3.acsta.net/c_300_300/pictures/22/05/20/11/36/5330867.jpg", url: "https://drive.google.com/file/d/1I250NLmJ3P9vYzvUOQj4146SgsH8CQN4" },
-      { title: "Abracadabra 2 2022", cover: "https://br.web.img2.acsta.net/c_300_300/pictures/22/09/12/09/10/0257078.jpg", url: "https://drive.google.com/file/d/1xKURSCE8XQRRzKpeMwl8PbYhhLOuBXRP" },
-      { title: "A Princesa (2022)", cover: "https://br.web.img2.acsta.net/c_300_300/pictures/22/07/21/22/02/1445372.jpg", url: "https://drive.google.com/file/d/1-MBG9rkqlhAJRl-IGv2_DDsrujAqTzUI" },
-      { title: "Fullmetal Alchemist 2022", cover: "https://br.web.img2.acsta.net/c_300_300/pictures/22/08/25/19/36/0999181.png", url: "https://drive.google.com/file/d/14x8tphTAzo2ZIDNyoZsJris49BIpSBgx" },
-      { title: "Obi-Wan Kenobi O Retorno do Jedi 2022", cover: "https://br.web.img3.acsta.net/c_300_300/pictures/22/05/04/18/27/4264718.jpg", url: "https://drive.google.com/file/d/1VpHoHw47faKPDm_l5n-x89-ARG-tZC6Q" },
-      { title: "o homem do norte 2022", cover: "https://m.media-amazon.com/images/I/718MA6H-EVL.jpg", url: "https://drive.google.com/file/d/1Dk2miNE8yb0rQDSL9Wamjma7VeVtmvgN" },
-      { title: "Monster Hunter 2020", cover: "https://br.web.img2.acsta.net/c_300_300/pictures/20/10/14/18/08/4593390.jpg", url: "https://drive.google.com/file/d/1NHDkE13tOX4w34sxIjkIUkOvnDcP5C1C" },
-      { title: "jung E 2022", cover: "https://br.web.img3.acsta.net/c_300_300/pictures/23/01/20/12/19/2283426.jpg", url: "https://drive.google.com/file/d/1UFP3pWlE7w4OhMY7UeOY1NBXw47XWg7x" },
-      { title: "A Dama e o Vagabundo 2020", cover: "https://br.web.img2.acsta.net/c_300_300/pictures/20/10/20/23/17/4001815.jpg", url: "https://drive.google.com/file/d/120bT92bjCy-oo1j1yT8r0dNdWgBE1_jP" },
-      { title: "Jurassic World Domínio 2022", cover: "https://br.web.img3.acsta.net/c_300_300/pictures/22/04/15/22/05/1348210.jpg", url: "https://drive.google.com/file/d/11w0A_NerlmBwXE1QxohjfM2qpJw4056W" },
-      { title: "Animais Fantásticos: Os Segredos de Dumbledore 2022", cover: "https://br.web.img2.acsta.net/c_300_300/pictures/21/12/20/18/14/2741124.jpg", url: "https://drive.google.com/file/d/1uWuMphmDqJ0cEn-2ulyrXiNezIoPPdTq" },
-      { title: "Godzilla VS Kong 2021", cover: "https://br.web.img2.acsta.net/c_300_300/pictures/21/04/01/17/05/2372725.jpg", url: "https://drive.google.com/file/d/1HM76A10LBeWRnibF-htcsI3hvrljjMxl" },
-      { title: "Finch 2021", cover: "https://is2-ssl.mzstatic.com/image/thumb/Music126/v4/a7/44/e7/a744e7d2-77d5-99df-098f-75f6100d9989/780163610222.jpg/600x600bf-60.jpg", url: "https://drive.google.com/file/d/1ZaNQRzWythyR17PzB4Aw859ceaT0nZlF" },
-      { title: "divergente 2016", cover: "https://br.web.img2.acsta.net/c_300_300/pictures/14/02/07/17/46/287879.jpg", url: "https://drive.google.com/file/d/1Ts1alQVzxbE5bQp4GI1CuPlcqDARNr27" },
-      { title: "Jungle Cruise 2021", cover: "https://br.web.img2.acsta.net/c_300_300/pictures/21/07/29/21/41/4810979.jpg", url: "https://drive.google.com/file/d/1saVUu7pios_HRuBhKJcczFOWIq5VfOGi" },
-      { title: "Mortal Combat 2021", cover: "https://br.web.img3.acsta.net/c_300_300/pictures/21/03/31/18/22/5366148.png", url: "https://drive.google.com/file/d/1eznmCdk7tFUOyTvnWRhz1wKtqCBYwFpE" },
-      { title: "Cruella 2021", cover: "https://br.web.img2.acsta.net/c_300_300/pictures/21/04/07/21/13/5564614.jpg", url: "https://drive.google.com/file/d/1af9vZnSdnH70Ar-DlW1xQNBOpMqhyYNV" },
-      { title: "Wolf 2021", cover: "https://br.web.img3.acsta.net/c_300_300/pictures/22/12/02/09/34/5377189.jpg", url: "https://drive.google.com/file/d/13I8L1T-INhneD7LX8jsNLDb3b-eoUXA_" },
-      { title: "Harry Potter 2022", cover: "https://cdn-wp.cadena.com.br/magiafm-florianopolis/uploads/2021/12/17095358/harry-potter-20-anos-de-volta-a-hogwarts-300x300.jpg", url: "https://drive.google.com/file/d/1-UOZ5O4aKBN_W3YaHssII0M-FBZv1YDb" },
-      { title: "mulan 2020", cover: "https://br.web.img2.acsta.net/c_300_300/pictures/19/07/07/21/08/2575568.jpg", url: "https://drive.google.com/file/d/15mBhM8rLugMaHfUaEfXGGKclXuj5HMN5" },
-      { title: "Dora e a Cidade Perdida 2020", cover: "https://br.web.img3.acsta.net/c_300_300/img/30/28/302898514386bf9a281f062b75c315ae.jpg", url: "https://drive.google.com/file/d/1HqPkhZwWJ3-3XS9wKm18JKETDIB6CZP_" },
-      { title: "Sonic 2 - O Filme 2022", cover: "https://br.web.img2.acsta.net/c_300_300/pictures/22/03/14/15/39/4137538.jpg", url: "https://drive.google.com/file/d/1-QGU-bAnpdS1QxHFATIMb2nSsEqQcdDm" },
-      { title: "Sonic: O Filme 2020", cover: "https://br.web.img3.acsta.net/c_300_300/pictures/19/11/12/13/32/5604203.jpg", url: "https://drive.google.com/file/d/1zpQHmz33OQ0pgJU_vKIjZV7BIFihWbCm" },
-      { title: "Pedro Coelho 2 2019", cover: "https://br.web.img3.acsta.net/c_300_300/pictures/21/04/27/18/35/3385718.jpg", url: "https://drive.google.com/file/d/1zVFlb6NcPkHWmOJCkaE8bZYxTYzbjy2V" },
-      { title: "A Jornada Mágica de Emily 2020", cover: "https://resizing.flixster.com/W0vnBl5s1P1YUguv360evgSSsEk=/300x300/v2/https://flxt.tmsimg.com/assets/p18054201_v_v9_ac.jpg", url: "https://drive.google.com/file/d/1h8c5tFay6nzLt4dBVjvnt_MgQUrOxuBE" },
-      { title: "Mogli o Menino Lobo 2018", cover: "https://br.web.img3.acsta.net/c_300_300/pictures/15/08/17/14/09/296609.jpg", url: "https://drive.google.com/file/d/1js6Z88_otW9meXWV9XIn8YvsrJBrfGc4" },
-      { title: "A Filha do Rei 2022", cover: "https://br.web.img3.acsta.net/c_300_300/pictures/22/01/12/18/16/0246390.jpg", url: "https://drive.google.com/file/d/1-2vspjdZ7oRfPzk5xZkTZ9BSRne7M37A" },
-      { title: "Malévola 2 Dona do Mal 2020", cover: "https://br.web.img2.acsta.net/c_300_300/pictures/19/09/26/20/31/2705293.jpg", url: "https://drive.google.com/file/d/1XXj38rTTfVVgk5KU65Nplu3E8tlmF75S" },
-      { title: "Malévola 2014", cover: "https://br.web.img2.acsta.net/c_300_300/img/25/1c/251c38fdee6f00c405bac0631d138565.jpg", url: "https://drive.google.com/file/d/0B99ee0odjIO5VUh5M2FqVTI2dWs" },
-      { title: "Guardiões do Tempo 2022", cover: "https://i.ytimg.com/an/qFTuK_fc25g/1994323670276872850_mq.jpg?v=62f3e106", url: "https://drive.google.com/file/d/11IdhV43ih75A0ndJNqxHmmoauG0RnE_K" },
-      { title: "Aladdin 2019", cover: "https://br.web.img3.acsta.net/c_300_300/pictures/18/10/12/14/51/0818615.jpg", url: "https://drive.google.com/file/d/1djAUHOdKXnzxQBl2_k9ATfRn0sV5YFSD" },
-      { title: "Uma Dobra no Tempo 2018", cover: "https://m.media-amazon.com/images/I/71vCUPLi6rL.__AC_SX300_SY300_QL70_ML2_.jpg", url: "https://drive.google.com/file/d/1xnWiRaZCF3diJmniLo0wiYCuLyC8hKxU" },
-      { title: "Super 8 2011", cover: "https://resizing.flixster.com/rNO2gdyB1Iu0dLpuwTPfNgHxmko=/300x300/v2/https://flxt.tmsimg.com/assets/p8383066_p_v8_aj.jpg", url: "https://drive.google.com/file/d/119dtSwiEjk44R7OAvF-owu0DHt5bq76N" },
-      { title: "Jumanji: Próxima Fase 2020", cover: "https://br.web.img2.acsta.net/c_300_300/img/19/4b/194b6a36f0f7780b768ffcdd8ebe123a.jpg", url: "https://drive.google.com/file/d/1r3MtF-g7nmQY2e3itbT5lnK6N8Z0meM6" },
-      { title: "Jumanji: Bem-vindo à Selva 2017", cover: "https://br.web.img3.acsta.net/c_300_300/pictures/17/07/04/11/06/104970.jpg", url: "https://drive.google.com/file/d/1j5puYj2JzBgDcH0QKIR__UY1o1Zvs022" },
-      { title: "Jumanji [1995]", cover: "https://br.web.img3.acsta.net/c_300_300/pictures/14/08/14/12/20/198981.jpg", url: "https://drive.google.com/file/d/1unTPyh1WvLrG1rDA5_IG4CX1Cg5mfCF1" },
-      { title: "Kong: A Ilha da Caveira 2017", cover: "https://br.web.img2.acsta.net/c_300_300/img/d0/e0/d0e02e175b0a768332d31e65f61a413c.jpg", url: "https://drive.google.com/file/d/1L_lUrO9QS20Kx4pu0yeAH_HyIIrmKOH9" },
-      { title: "king kong 2005", cover: "https://br.web.img2.acsta.net/c_300_300/medias/nmedia/18/35/51/58/18460428.jpg", url: "https://drive.google.com/file/d/17yZ6tOQd5dX5E_C4QKkVGeXt6ZE0ONeg" },
-      { title: "Godzilla 2 Rei dos Monstros 2019", cover: "https://br.web.img2.acsta.net/c_300_300/img/2c/ce/2cce1a4dae0f12e1470dcf5edf5e3176.jpg", url: "https://drive.google.com/file/d/1VR24CsmJAa4sr1KAUDSOdprcFtUs747U" },
-      { title: "Godzilla 2014", cover: "https://br.web.img2.acsta.net/c_300_300/pictures/210/206/21020656_20130719092349108.jpg", url: "https://drive.google.com/file/d/1xz6cxZ-6aPqASUcRChGP6jNjzf2WXr_Y" },
-      { title: "Dumbo 2019", cover: "https://br.web.img2.acsta.net/c_300_300/img/f7/f5/f7f50165c0ee3699d26693a8cf4b402a.jpg", url: "https://drive.google.com/file/d/168dv4-lPwqLOE12sRp_KKOPOkJDbC6sL" },
-      { title: "A Bela e a Fera (2017)", cover: "https://br.web.img2.acsta.net/c_300_300/img/72/88/7288af2fa85d7881bccdd5b09c7e2350.jpg", url: "https://drive.google.com/file/d/1l8J8NZmBI6r-9duVxDSVyT_a4H05jk_6" },
-      { title: "O Caçador e a Rainha do Gelo (2016)", cover: "https://br.web.img3.acsta.net/c_300_300/pictures/16/03/16/17/15/187048.jpg", url: "https://drive.google.com/file/d/1GsXKztYfD5VP7H9NB0v-5RqIVpvgYqXF" },
-      { title: "O Destino de Júpiter (2015)", cover: "https://br.web.img3.acsta.net/c_300_300/pictures/14/03/27/10/26/252369.jpg", url: "https://drive.google.com/file/d/1K_1LrnMVCNIcOSq7iZh14vouNiDDwtWe" },
-      { title: "DPA 3 Uma Aventura no Fim do Mundo (2021)", cover: "https://br.web.img2.acsta.net/c_300_300/pictures/17/02/21/17/33/459072.png", url: "https://drive.google.com/file/d/1-QZlzKNoYMUvmyKBkcvSjhltDSJ0HzBn" },
-      { title: "Eu Acredito em Conto de Fadas 2022", cover: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSYPRQncV-RiYTuVYkbTNoaoYfeya66gcJDGAhsf2fa5kfl44TGRJQw1Qs5X9huoOUWofc&usqp=CAU", url: "https://drive.google.com/file/d/1-77eppZbXkU7oM9SoVmC5IYGNl8Ansob" },
-      { title: "As Verdadeiras Aventuras do Menino Lobo 2019", cover: "https://resizing.flixster.com/NkOs7M6mQBedRXl_iVIPVWJvxv8=/300x300/v2/https://flxt.tmsimg.com/assets/p17387281_v_v10_ac.jpg", url: "https://drive.google.com/file/d/1-4GhK0z2m1RfRWtRVfwmO3tMGm6095GU" },
-      { title: "Turma da monica laços 2017", cover: "https://br.web.img3.acsta.net/c_300_300/pictures/19/04/03/18/25/1334771.jpg", url: "https://drive.google.com/file/d/1_FU_X41pma5lONPADhj4Q2zNzrzfY05B" },
-      { title: "Furia de Titãs 2014", cover: "https://br.web.img3.acsta.net/c_300_300/medias/nmedia/18/89/39/66/20044647.jpg", url: "https://drive.google.com/file/d/1AqbEvGSqB6LAFUjfsojKyDle6K4N0U0U" },
-      { title: "Furia de Titãs 2012", cover: "https://br.web.img2.acsta.net/c_300_300/medias/nmedia/18/70/88/43/19255647.jpg", url: "https://drive.google.com/file/d/16KnnDd636kanXX1-R8cyJmXYcb_V3OVa" },
-      { title: "Mentes Sombrias [2018]", cover: "https://br.web.img3.acsta.net/c_300_300/pictures/18/03/28/16/05/1122383.jpg", url: "https://drive.google.com/file/d/1ToIMqvv3mY7UT41nbMOx-_Zw2xTGobbf" },
-      { title: "Bumblebee 2018", cover: "https://br.web.img3.acsta.net/c_300_300/img/db/f3/dbf3c1ffd1e4e140d4e92a90e2acd634.jpg", url: "https://drive.google.com/file/d/1c3mnQclu-Qal8Yzl0WxqLSQ6uUeu9jiX" },
-      { title: "Transformers O Filme 2007", cover: "https://br.web.img2.acsta.net/c_300_300/medias/nmedia/18/87/28/13/19885610.jpg", url: "https://drive.google.com/file/d/1B2j3K4L5M6N7O8P9Q0R1S2T3U4V5W6X7" }
+      { title: "Amor e Monstros 2021", cover: "https://i.scdn.co/image/ab67706c0000da8490adbe8a0f7dc1c23a1bfc4e", url: "https://drive.google.com/file/d/1HRUMO4rFAI0q8-sVffsIoemjkR48X6uW" }
     ];
 
-    const PAGE_SIZE = 21;
-
-    const state = {
+    var state = {
       mode: "channels",
-      openTarget: "overlay",
       page: 0,
       query: "",
-      hoverDelayMs: HOVER_DEFAULT_MS,
       hoverTimer: null,
-      hoverRaf: null,
-      hoverStartTime: 0,
-      activeHoverCard: null,
+      hoverInterval: null,
+      hoverStart: 0,
+      activeCard: null,
+      modeTimer: null,
+      modeInterval: null,
+      modeStart: 0,
+      activeModeTarget: null,
       playerOpenedAt: 0,
-      lastPointerX: null,
-      lastPointerY: null,
-      popupWindow: null,
-      activeVideoEl: null,
-      activeIframeEl: null
+      lastX: null,
+      lastY: null,
+      hlsInstance: null
     };
 
-    const el = {
+    var el = {
       body: document.body,
       btnChannels: document.getElementById("btnChannels"),
       btnMovies: document.getElementById("btnMovies"),
-      btnTargetOverlay: document.getElementById("btnTargetOverlay"),
-      btnTargetWindow: document.getElementById("btnTargetWindow"),
+      barChannels: document.getElementById("barChannels"),
+      barMovies: document.getElementById("barMovies"),
       tabs: document.getElementById("tabs"),
       count: document.getElementById("count"),
       list: document.getElementById("list"),
@@ -747,479 +524,374 @@
       playerOverlay: document.getElementById("playerOverlay"),
       playerTitle: document.getElementById("playerTitle"),
       playerFrameWrap: document.getElementById("playerFrameWrap"),
-      btnTriggerPlay: document.getElementById("btnTriggerPlay"),
-      btnBannerPlay: document.getElementById("btnBannerPlay"),
-      driveBanner: document.getElementById("driveBanner"),
       btnToggleFs: document.getElementById("btnToggleFs"),
-      btnClosePlayer: document.getElementById("btnClosePlayer"),
-      delayPills: Array.from(document.querySelectorAll(".mini-pill[data-delay]"))
+      btnClosePlayer: document.getElementById("btnClosePlayer")
     };
 
-    function setOpenTarget(target) {
-      state.openTarget = target === "window" ? "window" : "overlay";
-      el.btnTargetOverlay.classList.toggle("active", state.openTarget === "overlay");
-      el.btnTargetWindow.classList.toggle("active", state.openTarget === "window");
-    }
-
-    function setHoverDelay(ms) {
-      state.hoverDelayMs = ms;
-      document.documentElement.style.setProperty("--hover-delay", `${ms}ms`);
-      el.delayPills.forEach((pill) => {
-        pill.classList.toggle("active", Number(pill.dataset.delay) === ms);
-      });
-      if (state.activeHoverCard) {
-        const currentItem = state.activeHoverCard._itemData;
-        const cardNode = state.activeHoverCard;
-        clearHoverTimer(false);
-        startHoverTimer(cardNode, currentItem);
+    function applyMode(newMode) {
+      clearModeHover();
+      if (state.mode === newMode) return;
+      state.mode = newMode;
+      state.page = 0;
+      if (newMode === "channels") {
+        el.body.className = "mode-channels";
+        el.btnChannels.className = "mode-btn active ch-mode";
+        el.btnMovies.className = "mode-btn mv-mode";
+      } else {
+        el.body.className = "mode-movies";
+        el.btnMovies.className = "mode-btn active mv-mode";
+        el.btnChannels.className = "mode-btn ch-mode";
       }
+      render();
     }
 
-    function clearHoverTimer(resetVisual = true) {
+    function clearModeHover() {
+      if (state.modeTimer) {
+        clearTimeout(state.modeTimer);
+        state.modeTimer = null;
+      }
+      if (state.modeInterval) {
+        clearInterval(state.modeInterval);
+        state.modeInterval = null;
+      }
+      el.btnChannels.className = state.mode === "channels" ? "mode-btn active ch-mode" : "mode-btn ch-mode";
+      el.btnMovies.className = state.mode === "movies" ? "mode-btn active mv-mode" : "mode-btn mv-mode";
+      el.barChannels.style.width = "0%";
+      el.barMovies.style.width = "0%";
+      state.activeModeTarget = null;
+    }
+
+    function startModeHover(targetMode, btnNode, barNode) {
+      if (el.playerOverlay.className.indexOf("open") !== -1) return;
+      if (state.mode === targetMode) {
+        clearModeHover();
+        return;
+      }
+      clearModeHover();
+      state.activeModeTarget = targetMode;
+      state.modeStart = Date.now();
+      btnNode.className += " hover-counting";
+
+      state.modeInterval = setInterval(function () {
+        var elapsed = Date.now() - state.modeStart;
+        var pct = Math.min(100, (elapsed / MODE_HOVER_DELAY_MS) * 100);
+        barNode.style.width = pct + "%";
+      }, 60);
+
+      state.modeTimer = setTimeout(function () {
+        applyMode(targetMode);
+      }, MODE_HOVER_DELAY_MS);
+    }
+
+    function clearHover() {
       if (state.hoverTimer) {
         clearTimeout(state.hoverTimer);
         state.hoverTimer = null;
       }
-      if (state.hoverRaf) {
-        cancelAnimationFrame(state.hoverRaf);
-        state.hoverRaf = null;
+      if (state.hoverInterval) {
+        clearInterval(state.hoverInterval);
+        state.hoverInterval = null;
       }
-      if (resetVisual && state.activeHoverCard) {
-        const prev = state.activeHoverCard;
-        prev.classList.remove("hover-counting");
-        const badge = prev.querySelector(".hover-countdown-badge");
-        const watchBtn = prev.querySelector(".watch");
-        if (badge) badge.textContent = `${(state.hoverDelayMs / 1000).toFixed(0)}s`;
-        if (watchBtn) watchBtn.textContent = state.mode === "channels" ? "Assistir Canal" : "Assistir Filme";
-      }
-      if (resetVisual) {
-        state.activeHoverCard = null;
+      if (state.activeCard) {
+        var card = state.activeCard;
+        card.className = "card";
+        var bar = card.querySelector(".hover-progress-bar");
+        var watch = card.querySelector(".watch");
+        if (bar) bar.style.width = "0%";
+        if (watch) watch.textContent = state.mode === "channels" ? "Assistir Canal" : "Assistir Filme";
+        state.activeCard = null;
       }
     }
 
-    function updateHoverCountdown() {
-      if (!state.activeHoverCard) return;
-      const elapsed = performance.now() - state.hoverStartTime;
-      const remainingMs = Math.max(0, state.hoverDelayMs - elapsed);
-      const remainingSec = (remainingMs / 1000).toFixed(1);
-      const badge = state.activeHoverCard.querySelector(".hover-countdown-badge");
-      const watchBtn = state.activeHoverCard.querySelector(".watch");
-      if (badge) badge.textContent = `${remainingSec}s`;
-      if (watchBtn) watchBtn.textContent = `Abrindo em ${remainingSec}s...`;
-      if (remainingMs > 0) {
-        state.hoverRaf = requestAnimationFrame(updateHoverCountdown);
-      }
-    }
+    function startHover(card, item) {
+      if (el.playerOverlay.className.indexOf("open") !== -1) return;
+      clearHover();
+      state.activeCard = card;
+      state.hoverStart = Date.now();
+      card.className = "card hover-counting";
 
-    function startHoverTimer(cardNode, item) {
-      if (el.playerOverlay.classList.contains("open")) return;
-      clearHoverTimer(true);
-      state.activeHoverCard = cardNode;
-      state.hoverStartTime = performance.now();
+      var bar = card.querySelector(".hover-progress-bar");
+      var badge = card.querySelector(".hover-countdown-badge");
+      var watch = card.querySelector(".watch");
 
-      const bar = cardNode.querySelector(".hover-progress-bar");
-      if (bar) {
-        bar.style.animation = "none";
-        void bar.offsetWidth;
-        bar.style.animation = "";
-      }
+      state.hoverInterval = setInterval(function () {
+        var elapsed = Date.now() - state.hoverStart;
+        var pct = Math.min(100, (elapsed / HOVER_DELAY_MS) * 100);
+        var rem = Math.max(0, (HOVER_DELAY_MS - elapsed) / 1000).toFixed(1);
+        if (bar) bar.style.width = pct + "%";
+        if (badge) badge.textContent = rem + "s";
+        if (watch) watch.textContent = "Abrindo " + rem + "s";
+      }, 80);
 
-      cardNode.classList.add("hover-counting");
-      updateHoverCountdown();
-
-      state.hoverTimer = setTimeout(() => {
-        const targetItem = item;
-        clearHoverTimer(true);
-        openPlayer(targetItem, true);
-      }, state.hoverDelayMs);
+      state.hoverTimer = setTimeout(function () {
+        clearHover();
+        openPlayer(item);
+      }, HOVER_DELAY_MS);
     }
 
     function getSourceList() {
-      const base = state.mode === "channels" ? CHANNELS : FANTASIA_MOVIES;
-      const term = state.query.trim().toLowerCase();
+      var base = state.mode === "channels" ? CHANNELS : FANTASIA_MOVIES;
+      var term = (state.query || "").trim().toLowerCase();
       if (!term) return base;
-      return base.filter((item) => item.title.toLowerCase().includes(term));
+      var out = [];
+      for (var i = 0; i < base.length; i++) {
+        if (base[i].title.toLowerCase().indexOf(term) !== -1) {
+          out.push(base[i]);
+        }
+      }
+      return out;
     }
 
-    function getFallbackCover(title, index) {
-      const label = encodeURIComponent(title || `Item ${index + 1}`);
-      return `https://placehold.co/300x450/1b2130/f5f6fa?text=${label}`;
+    function makeFallbackDataUri(title) {
+      var safe = (title || "TV").slice(0, 18).replace(/&/g, "&amp;").replace(/</g, "&lt;");
+      var svg = '<svg xmlns="http://www.w3.org/2000/svg" width="300" height="420">' +
+        '<rect width="100%" height="100%" fill="#182032"/>' +
+        '<text x="50%" y="50%" fill="#f5f6fa" font-family="Arial" font-size="22" font-weight="bold" text-anchor="middle" dominant-baseline="middle">' + safe + '</text>' +
+        '</svg>';
+      return "data:image/svg+xml;charset=UTF-8," + encodeURIComponent(svg);
     }
 
     function renderTabs(totalItems) {
-      const totalPages = Math.max(1, Math.ceil(totalItems / PAGE_SIZE));
+      var totalPages = Math.max(1, Math.ceil(totalItems / PAGE_SIZE));
       if (state.page >= totalPages) state.page = totalPages - 1;
       if (state.page < 0) state.page = 0;
 
       el.tabs.innerHTML = "";
-      for (let i = 0; i < totalPages; i++) {
-        const start = i * PAGE_SIZE + 1;
-        const end = Math.min((i + 1) * PAGE_SIZE, totalItems);
-        const btn = document.createElement("button");
-        btn.type = "button";
-        btn.className = "tab" + (i === state.page ? " active" : "");
-        btn.textContent = `${start}-${end}`;
-        btn.addEventListener("click", () => {
-          state.page = i;
-          render();
-        });
-        el.tabs.appendChild(btn);
+      for (var i = 0; i < totalPages; i++) {
+        (function (pageIdx) {
+          var start = pageIdx * PAGE_SIZE + 1;
+          var end = Math.min((pageIdx + 1) * PAGE_SIZE, totalItems);
+          var btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = pageIdx === state.page ? "tab active" : "tab";
+          btn.textContent = start + "-" + end;
+          btn.onclick = function () {
+            state.page = pageIdx;
+            render();
+          };
+          el.tabs.appendChild(btn);
+        })(i);
       }
     }
 
     function render() {
-      clearHoverTimer(true);
-      const filtered = getSourceList();
+      clearHover();
+      var filtered = getSourceList();
       renderTabs(filtered.length);
 
-      const startIdx = state.page * PAGE_SIZE;
-      const pageItems = filtered.slice(startIdx, startIdx + PAGE_SIZE);
-      const labelMode = state.mode === "channels" ? "canais" : "filmes";
-      const hoverSec = (state.hoverDelayMs / 1000).toFixed(0);
-      el.count.textContent = `${filtered.length} ${labelMode} • Hover de ${hoverSec}s abre em tela cheia • Mexa o cursor para voltar`;
+      var startIdx = state.page * PAGE_SIZE;
+      var pageItems = filtered.slice(startIdx, startIdx + PAGE_SIZE);
+      var label = state.mode === "channels" ? "canais" : "filmes";
+      el.count.textContent = filtered.length + " " + label + " • 3s em Canais/Filmes troca aba • 6s na capa abre • Mexa o cursor para voltar";
 
       el.list.innerHTML = "";
       if (!pageItems.length) {
-        el.list.innerHTML = `<div style="grid-column:1/-1;color:var(--muted);padding:18px 0;">Nenhum item encontrado.</div>`;
+        el.list.innerHTML = '<div style="color:#aeb5c4;padding:16px;">Nenhum item encontrado.</div>';
         return;
       }
 
-      pageItems.forEach((item, idx) => {
-        const globalNumber = startIdx + idx + 1;
-        const card = document.createElement("a");
-        card.href = item.url || "#";
-        card.className = "card";
-        card._itemData = item;
+      for (var i = 0; i < pageItems.length; i++) {
+        (function (item, idx) {
+          var num = startIdx + idx + 1;
+          var col = document.createElement("div");
+          col.className = "card-col";
 
-        const coverSrc = item.cover && item.cover.trim() ? item.cover.trim() : getFallbackCover(item.title, globalNumber - 1);
-        const ctaText = state.mode === "channels" ? "Assistir Canal" : "Assistir Filme";
+          var card = document.createElement("a");
+          card.href = item.url || "#";
+          card.className = "card";
 
-        card.innerHTML = `
-          <div class="poster-box">
-            <img src="${coverSrc}" alt="${item.title}" loading="lazy" onerror="this.onerror=null;this.src='${getFallbackCover(item.title, globalNumber - 1)}'">
-            <span class="idx-badge">#${globalNumber}</span>
-            <span class="hover-countdown-badge">${hoverSec}s</span>
-          </div>
-          <div class="card-body">
-            <div class="name" title="${item.title}">${item.title}</div>
-            <span class="watch">${ctaText}</span>
-          </div>
-          <div class="hover-progress-track"><div class="hover-progress-bar"></div></div>
-        `;
+          var fallbackSrc = makeFallbackDataUri(item.title);
+          var coverSrc = (item.cover && item.cover.trim()) ? item.cover.trim() : fallbackSrc;
+          var cta = state.mode === "channels" ? "Assistir Canal" : "Assistir Filme";
 
-        card.addEventListener("click", (e) => {
-          e.preventDefault();
-          clearHoverTimer(true);
-          openPlayer(item, true);
-        });
+          card.innerHTML =
+            '<div class="poster-box">' +
+              '<img src="' + coverSrc + '" alt="' + item.title + '">' +
+              '<span class="idx-badge">#' + num + '</span>' +
+              '<span class="hover-countdown-badge">6.0s</span>' +
+            '</div>' +
+            '<div class="card-body">' +
+              '<div class="name">' + item.title + '</div>' +
+              '<span class="watch">' + cta + '</span>' +
+            '</div>' +
+            '<div class="hover-progress-track"><div class="hover-progress-bar"></div></div>';
 
-        card.addEventListener("mouseenter", () => {
-          startHoverTimer(card, item);
-        });
+          var img = card.querySelector("img");
+          img.onerror = function () {
+            this.onerror = null;
+            this.src = fallbackSrc;
+          };
 
-        card.addEventListener("mouseleave", () => {
-          if (state.activeHoverCard === card) {
-            clearHoverTimer(true);
-          }
-        });
+          card.onclick = function (e) {
+            e.preventDefault();
+            clearHover();
+            openPlayer(item);
+          };
+          card.onmouseenter = function () { startHover(card, item); };
+          card.onmouseleave = function () { if (state.activeCard === card) clearHover(); };
+          card.onfocus = function () { startHover(card, item); };
+          card.onblur = function () { if (state.activeCard === card) clearHover(); };
 
-        el.list.appendChild(card);
-      });
+          col.appendChild(card);
+          el.list.appendChild(col);
+        })(pageItems[i], i);
+      }
     }
 
-    function isGoogleDriveUrl(rawUrl) {
-      return /drive\.google\.com\/file\/d\/([^/]+)/.test(rawUrl || "");
-    }
-
-    function normalizeEmbedUrl(rawUrl) {
+    function normalizeUrl(rawUrl) {
       if (!rawUrl) return "";
-      const driveMatch = rawUrl.match(/drive\.google\.com\/file\/d\/([^/]+)/);
-      if (driveMatch && driveMatch[1]) {
-        return `https://drive.google.com/file/d/${driveMatch[1]}/preview`;
+      var match = rawUrl.match(/drive\.google\.com\/file\/d\/([^/]+)/);
+      if (match && match[1]) {
+        return "https://drive.google.com/file/d/" + match[1] + "/preview";
       }
       return rawUrl;
     }
 
-    async function tryAutoPlayVideo(videoEl) {
-      if (!videoEl) return;
-      try {
-        videoEl.muted = false;
-        await videoEl.play();
-      } catch (_) {
-        try {
-          videoEl.muted = true;
-          await videoEl.play();
-        } catch (__) {}
+    function requestFullscreenCompat(elem) {
+      if (!elem) return;
+      var fn = elem.requestFullscreen || elem.webkitRequestFullscreen || elem.mozRequestFullScreen || elem.msRequestFullscreen;
+      if (fn) {
+        try { fn.call(elem); } catch (e) {}
       }
     }
 
-    function focusActivePlayer() {
-      if (state.activeVideoEl) {
-        state.activeVideoEl.focus();
-        tryAutoPlayVideo(state.activeVideoEl);
-        return;
-      }
-      if (state.activeIframeEl) {
-        state.activeIframeEl.focus();
-        try {
-          state.activeIframeEl.contentWindow?.focus();
-        } catch (_) {}
+    function exitFullscreenCompat() {
+      var fsEl = document.fullscreenElement || document.webkitFullscreenElement || document.mozFullScreenElement;
+      if (!fsEl) return;
+      var fn = document.exitFullscreen || document.webkitExitFullscreen || document.mozCancelFullScreen;
+      if (fn) {
+        try { fn.call(document); } catch (e) {}
       }
     }
 
-    async function requestFullscreenSafe(targetEl) {
-      const element = targetEl || el.playerOverlay;
-      if (!element || document.fullscreenElement === element) return;
-      const fn = element.requestFullscreen || element.webkitRequestFullscreen || element.msRequestFullscreen;
-      if (typeof fn === "function") {
-        try {
-          await fn.call(element);
-        } catch (_) {}
-      }
-    }
+    function openPlayer(item) {
+      if (!item || !item.url) return;
+      clearHover();
+      clearModeHover();
 
-    async function exitFullscreenSafe() {
-      if (document.fullscreenElement || document.webkitFullscreenElement) {
-        const fn = document.exitFullscreen || document.webkitExitFullscreen || document.msExitFullscreen;
-        if (typeof fn === "function") {
-          try {
-            await fn.call(document);
-          } catch (_) {}
-        }
-      }
-    }
-
-    function openDedicatedWindow(item) {
-      const embedUrl = normalizeEmbedUrl(item.url.trim());
-      const safeTitle = (item.title || "GUINEMI Player").replace(/</g, "&lt;").replace(/>/g, "&gt;");
-      const isDrive = isGoogleDriveUrl(item.url);
-      const isStream = item.url.toLowerCase().includes(".m3u8");
-
-      if (state.popupWindow && !state.popupWindow.closed) {
-        state.popupWindow.close();
+      if (state.hlsInstance) {
+        try { state.hlsInstance.destroy(); } catch (e) {}
+        state.hlsInstance = null;
       }
 
-      const win = window.open("", "GUINEMI_PLAYER_WIN", "popup=yes,width=1280,height=720,menubar=no,toolbar=no,location=no,status=no");
-      if (!win) {
-        openOverlayPlayer(item, true);
-        return;
-      }
-
-      state.popupWindow = win;
-      const mediaHtml = isStream
-        ? `<video id="v" src="${embedUrl}" autoplay controls playsinline style="width:100%;height:100%;object-fit:contain;background:#000;"></video>`
-        : `<iframe id="f" src="${embedUrl}" allow="autoplay; fullscreen; encrypted-media; picture-in-picture" allowfullscreen style="width:100%;height:100%;border:0;"></iframe>`;
-
-      win.document.open();
-      win.document.write(`
-        <!doctype html>
-        <html lang="pt-BR">
-        <head>
-          <meta charset="utf-8">
-          <title>${safeTitle} - GUINEMI</title>
-          <style>
-            * { box-sizing: border-box; }
-            html, body { margin: 0; padding: 0; width: 100%; height: 100%; background: #000; color: #fff; font: 14px Arial, sans-serif; overflow: hidden; }
-            .bar { position: fixed; top: 10px; left: 10px; right: 10px; z-index: 10; display: flex; justify-content: space-between; align-items: center; gap: 8px; opacity: 0; transition: opacity .2s; }
-            body:hover .bar { opacity: 1; }
-            .pill { background: rgba(16,19,27,.85); padding: 7px 12px; border-radius: 8px; font-weight: 700; }
-            button { background: #1b2130; color: #fff; border: 1px solid #485675; border-radius: 8px; padding: 7px 12px; font-weight: 700; cursor: pointer; }
-            button.close { background: #b91c1c; border-color: #f87171; }
-          </style>
-        </head>
-        <body>
-          <div class="bar">
-            <div class="pill">${safeTitle}</div>
-            <div style="display:flex;gap:8px;">
-              <button id="fsBtn">Tela Cheia</button>
-              <button class="close" id="closeBtn">Fechar</button>
-            </div>
-          </div>
-          ${mediaHtml}
-          <script>
-            const openedAt = performance.now();
-            let lastX = null, lastY = null;
-            const v = document.getElementById("v");
-            const f = document.getElementById("f");
-            if (v) { v.play().catch(() => { v.muted = true; v.play().catch(() => {}); }); }
-            if (f) { setTimeout(() => f.focus(), 120); }
-            document.getElementById("fsBtn").addEventListener("click", () => {
-              document.documentElement.requestFullscreen?.().catch(() => {});
-            });
-            document.getElementById("closeBtn").addEventListener("click", () => window.close());
-            document.addEventListener("mousemove", (e) => {
-              if (performance.now() - openedAt < 950) return;
-              if (lastX === null) { lastX = e.clientX; lastY = e.clientY; return; }
-              if (Math.abs(e.clientX - lastX) > 16 || Math.abs(e.clientY - lastY) > 16) {
-                window.close();
-              }
-            });
-            window.addEventListener("keydown", (e) => { if (e.key === "Escape") window.close(); });
-          <\/script>
-        </body>
-        </html>
-      `);
-      win.document.close();
-      win.focus();
-      if (!isStream && isDrive) {
-        try { win.document.documentElement.requestFullscreen?.().catch(() => {}); } catch (_) {}
-      }
-    }
-
-    function openOverlayPlayer(item, autoFullscreen = true) {
-      const url = item.url.trim();
+      var url = item.url.trim();
       el.playerTitle.textContent = item.title || "Reproduzindo";
       el.playerFrameWrap.innerHTML = "";
-      state.activeVideoEl = null;
-      state.activeIframeEl = null;
 
-      const isDrive = isGoogleDriveUrl(url);
-      el.driveBanner.classList.toggle("visible", isDrive);
-
-      if (url.toLowerCase().includes(".m3u8")) {
-        const video = document.createElement("video");
-        video.src = url;
+      if (url.toLowerCase().indexOf(".m3u8") !== -1) {
+        var video = document.createElement("video");
         video.controls = true;
         video.autoplay = true;
-        video.playsInline = true;
+        video.setAttribute("playsinline", "true");
         el.playerFrameWrap.appendChild(video);
-        state.activeVideoEl = video;
-        tryAutoPlayVideo(video);
+
+        if (window.Hls && window.Hls.isSupported()) {
+          var hls = new window.Hls();
+          hls.loadSource(url);
+          hls.attachMedia(video);
+          hls.on(window.Hls.Events.MANIFEST_PARSED, function () {
+            video.play().catch(function () {
+              video.muted = true;
+              video.play();
+            });
+          });
+          state.hlsInstance = hls;
+        } else {
+          video.src = url;
+          video.play().catch(function () {
+            video.muted = true;
+            video.play();
+          });
+        }
       } else {
-        const iframe = document.createElement("iframe");
-        iframe.src = normalizeEmbedUrl(url);
-        iframe.allow = "autoplay; fullscreen; encrypted-media; picture-in-picture";
-        iframe.allowFullscreen = true;
-        iframe.referrerPolicy = "no-referrer";
-        iframe.addEventListener("load", () => {
-          iframe.focus();
-          try { iframe.contentWindow?.focus(); } catch (_) {}
-        });
+        var iframe = document.createElement("iframe");
+        iframe.src = normalizeUrl(url);
+        iframe.setAttribute("allow", "autoplay; fullscreen; encrypted-media");
+        iframe.setAttribute("allowfullscreen", "true");
         el.playerFrameWrap.appendChild(iframe);
-        state.activeIframeEl = iframe;
       }
 
-      state.playerOpenedAt = performance.now();
-      state.lastPointerX = null;
-      state.lastPointerY = null;
+      state.playerOpenedAt = Date.now();
+      state.lastX = null;
+      state.lastY = null;
 
-      el.playerOverlay.classList.add("open");
-      el.playerOverlay.setAttribute("aria-hidden", "false");
-
-      if (autoFullscreen) {
-        requestFullscreenSafe(el.playerOverlay);
-      }
-    }
-
-    function openPlayer(item, autoFullscreen = true) {
-      if (!item || !item.url) return;
-      clearHoverTimer(true);
-      if (state.openTarget === "window") {
-        openDedicatedWindow(item);
-      } else {
-        openOverlayPlayer(item, autoFullscreen);
-      }
+      el.playerOverlay.className = "player-overlay open";
+      requestFullscreenCompat(el.playerOverlay);
     }
 
     function closePlayer() {
-      el.playerOverlay.classList.remove("open");
-      el.playerOverlay.setAttribute("aria-hidden", "true");
-      el.driveBanner.classList.remove("visible");
+      el.playerOverlay.className = "player-overlay";
+      if (state.hlsInstance) {
+        try { state.hlsInstance.destroy(); } catch (e) {}
+        state.hlsInstance = null;
+      }
       el.playerFrameWrap.innerHTML = "";
-      state.activeVideoEl = null;
-      state.activeIframeEl = null;
-      exitFullscreenSafe();
+      exitFullscreenCompat();
     }
 
-    el.playerOverlay.addEventListener("mousemove", (e) => {
-      if (!el.playerOverlay.classList.contains("open")) return;
-      if (performance.now() - state.playerOpenedAt < MOVE_EXIT_GRACE_MS) return;
-
-      if (state.lastPointerX === null || state.lastPointerY === null) {
-        state.lastPointerX = e.clientX;
-        state.lastPointerY = e.clientY;
+    el.playerOverlay.onmousemove = function (e) {
+      if (el.playerOverlay.className.indexOf("open") === -1) return;
+      if (Date.now() - state.playerOpenedAt < MOVE_EXIT_GRACE_MS) return;
+      if (state.lastX === null || state.lastY === null) {
+        state.lastX = e.clientX;
+        state.lastY = e.clientY;
         return;
       }
-
-      const dx = Math.abs(e.clientX - state.lastPointerX);
-      const dy = Math.abs(e.clientY - state.lastPointerY);
-      if (dx >= MOVE_EXIT_THRESHOLD_PX || dy >= MOVE_EXIT_THRESHOLD_PX) {
+      if (Math.abs(e.clientX - state.lastX) >= MOVE_EXIT_THRESHOLD_PX ||
+          Math.abs(e.clientY - state.lastY) >= MOVE_EXIT_THRESHOLD_PX) {
         closePlayer();
       }
-    });
+    };
 
-    el.btnTargetOverlay.addEventListener("click", () => setOpenTarget("overlay"));
-    el.btnTargetWindow.addEventListener("click", () => setOpenTarget("window"));
+    el.btnChannels.onclick = function () { applyMode("channels"); };
+    el.btnChannels.onmouseenter = function () { startModeHover("channels", el.btnChannels, el.barChannels); };
+    el.btnChannels.onmouseleave = function () { if (state.activeModeTarget === "channels") clearModeHover(); };
+    el.btnChannels.onfocus = function () { startModeHover("channels", el.btnChannels, el.barChannels); };
+    el.btnChannels.onblur = function () { if (state.activeModeTarget === "channels") clearModeHover(); };
 
-    el.btnTriggerPlay.addEventListener("click", () => focusActivePlayer());
-    el.btnBannerPlay.addEventListener("click", () => {
-      el.driveBanner.classList.remove("visible");
-      focusActivePlayer();
-    });
+    el.btnMovies.onclick = function () { applyMode("movies"); };
+    el.btnMovies.onmouseenter = function () { startModeHover("movies", el.btnMovies, el.barMovies); };
+    el.btnMovies.onmouseleave = function () { if (state.activeModeTarget === "movies") clearModeHover(); };
+    el.btnMovies.onfocus = function () { startModeHover("movies", el.btnMovies, el.barMovies); };
+    el.btnMovies.onblur = function () { if (state.activeModeTarget === "movies") clearModeHover(); };
 
-    el.btnChannels.addEventListener("click", () => {
-      state.mode = "channels";
-      state.page = 0;
-      el.body.classList.add("mode-channels");
-      el.btnChannels.classList.add("active");
-      el.btnMovies.classList.remove("active");
-      render();
-    });
-
-    el.btnMovies.addEventListener("click", () => {
-      state.mode = "movies";
-      state.page = 0;
-      el.body.classList.remove("mode-channels");
-      el.btnMovies.classList.add("active");
-      el.btnChannels.classList.remove("active");
-      render();
-    });
-
-    el.delayPills.forEach((pill) => {
-      pill.addEventListener("click", () => {
-        setHoverDelay(Number(pill.dataset.delay));
-      });
-    });
-
-    el.search.addEventListener("input", () => {
+    el.search.oninput = function () {
       state.query = el.search.value;
       state.page = 0;
       render();
-    });
+    };
 
-    el.btnNextTab.addEventListener("click", () => {
-      const totalPages = Math.max(1, Math.ceil(getSourceList().length / PAGE_SIZE));
+    el.btnNextTab.onclick = function () {
+      var totalPages = Math.max(1, Math.ceil(getSourceList().length / PAGE_SIZE));
       state.page = (state.page + 1) % totalPages;
       render();
-    });
+    };
 
-    el.btnPrevTab.addEventListener("click", () => {
-      const totalPages = Math.max(1, Math.ceil(getSourceList().length / PAGE_SIZE));
+    el.btnPrevTab.onclick = function () {
+      var totalPages = Math.max(1, Math.ceil(getSourceList().length / PAGE_SIZE));
       state.page = (state.page - 1 + totalPages) % totalPages;
       render();
-    });
+    };
 
-    el.btnToggleFs.addEventListener("click", () => {
-      if (document.fullscreenElement) {
-        exitFullscreenSafe();
+    el.btnToggleFs.onclick = function () {
+      if (document.fullscreenElement || document.webkitFullscreenElement) {
+        exitFullscreenCompat();
       } else {
-        requestFullscreenSafe(el.playerOverlay);
+        requestFullscreenCompat(el.playerOverlay);
       }
-    });
+    };
 
-    el.btnClosePlayer.addEventListener("click", closePlayer);
+    el.btnClosePlayer.onclick = closePlayer;
 
-    document.addEventListener("keydown", (e) => {
-      if (!el.playerOverlay.classList.contains("open")) return;
-      if (e.key === "Escape") {
+    document.onkeydown = function (e) {
+      var code = e.keyCode || e.which;
+      if ((code === 27 || code === 461 || code === 10009) &&
+          el.playerOverlay.className.indexOf("open") !== -1) {
+        e.preventDefault();
         closePlayer();
-      } else if (e.code === "Space") {
-        focusActivePlayer();
       }
-    });
+    };
 
-    setOpenTarget("overlay");
-    setHoverDelay(HOVER_DEFAULT_MS);
     render();
   </script>
 </body>
